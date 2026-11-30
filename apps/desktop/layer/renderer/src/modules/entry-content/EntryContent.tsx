@@ -20,6 +20,7 @@ import { memo, useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { useShowAITranslation } from "~/atoms/ai-translation"
+import { useMagpieModel } from "~/atoms/magpie"
 import { useEntryIsInReadability } from "~/atoms/readability"
 import { useActionLanguage } from "~/atoms/settings/general"
 import { AppErrorBoundary } from "~/components/common/AppErrorBoundary"
@@ -77,7 +78,9 @@ const EntryContentImpl: Component<EntryContentProps> = ({
   const isInbox = useIsInbox(entry.inboxId)
   const isInReadabilityMode = useEntryIsInReadability(entryId)
 
-  const { error, content, isPending } = useEntryContent(entryId)
+  const { error, content, isPending, localTranslatedContent, translationError } =
+    useEntryContent(entryId)
+  const magpieModel = useMagpieModel()
   const enableTranslation = useShowAITranslation()
   const actionLanguage = useActionLanguage()
   const entryTranslation = useEntryTranslation({
@@ -147,16 +150,14 @@ const EntryContentImpl: Component<EntryContentProps> = ({
   }, [scrollerRef])
 
   const scrollerRefObject = React.useMemo(() => ({ current: scrollerRef }), [scrollerRef])
-  const layoutTranslation = React.useMemo(
-    () =>
-      entryTranslation
-        ? {
-            content: entryTranslation.content ?? undefined,
-            title: entryTranslation.title ?? undefined,
-          }
-        : undefined,
-    [entryTranslation],
-  )
+  const layoutTranslation = React.useMemo(() => {
+    if (magpieModel) return localTranslatedContent ? { content: localTranslatedContent } : undefined
+    if (!entryTranslation) return undefined
+    return {
+      content: entryTranslation.content ?? undefined,
+      title: entryTranslation.title ?? undefined,
+    }
+  }, [entryTranslation, localTranslatedContent, magpieModel])
   return (
     <div className={cn(className, "flex flex-col @container")}>
       <EntryTitleMetaHandler entryId={entryId} />
@@ -178,6 +179,11 @@ const EntryContentImpl: Component<EntryContentProps> = ({
         </RootPortal>
 
         <EntryScrollArea scrollerRef={setScrollerRef}>
+          {translationError && (
+            <p role="alert" className="px-4 py-2 text-sm text-red">
+              {translationError.message}
+            </p>
+          )}
           {/* Indicator for the entry */}
           {isInHasTimelineView && (
             <>

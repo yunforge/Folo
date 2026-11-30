@@ -3,6 +3,7 @@ import type { AiChatMessagesModel } from "@follow/database/schemas/index"
 import { aiChatMessagesTable, aiChatTable } from "@follow/database/schemas/index"
 import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm"
 
+import { clearMagpieChat, isMagpieChat } from "~/atoms/magpie"
 import { getI18n } from "~/i18n"
 import { followClient } from "~/lib/api-client"
 
@@ -474,9 +475,13 @@ class AIPersistServiceStatic {
     await db.delete(aiChatTable).where(eq(aiChatTable.chatId, chatId))
     // Clear session from cache
     this.clearSessionCache(chatId)
-    await followClient.api.aiChatSessions.delete({ chatId }).catch((error) => {
-      console.error("Failed to delete remote chat session:", error)
-    })
+    if (isMagpieChat(chatId)) {
+      clearMagpieChat(chatId)
+    } else {
+      await followClient.api.aiChatSessions.delete({ chatId }).catch((error) => {
+        console.error("Failed to delete remote chat session:", error)
+      })
+    }
   }
 
   async updateSessionTitle(chatId: string, title: string) {
@@ -521,6 +526,10 @@ class AIPersistServiceStatic {
       // Clear deleted sessions from cache
       chatIdsToDelete.forEach((chatId) => this.clearSessionCache(chatId))
       for (const chatId of chatIdsToDelete) {
+        if (isMagpieChat(chatId)) {
+          clearMagpieChat(chatId)
+          continue
+        }
         await followClient.api.aiChatSessions.delete({ chatId }).catch((error) => {
           console.error("Failed to delete remote chat sessions:", error)
         })

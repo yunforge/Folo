@@ -1,4 +1,8 @@
+import { t } from "i18next"
+
+import { getMagpieModel, isMagpieChat } from "~/atoms/magpie"
 import { followClient } from "~/lib/api-client"
+import { getMagpieClient } from "~/modules/magpie/client"
 
 import { AIPersistService } from "../services"
 import type { SendingUIMessage } from "../store/types"
@@ -26,6 +30,19 @@ export const generateChatTitle = async (chatId: string, messages: SendingUIMessa
       content,
     }
   })
+
+  const model = getMagpieModel()
+  if (model) {
+    return getMagpieClient().complete(model, [
+      {
+        role: "system",
+        content: "Write a short title for the following conversation. Return only the title.",
+      },
+      ...relevantMessages.filter((message) => message.content),
+    ])
+  }
+
+  if (isMagpieChat(chatId)) throw new Error(t("magpie.local_chat", { ns: "ai" }))
 
   // A failed request throws, so the caller can say the title could not be generated
   const response = await followClient.api.ai.summaryTitle({

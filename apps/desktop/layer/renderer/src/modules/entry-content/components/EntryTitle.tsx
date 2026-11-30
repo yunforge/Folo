@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next"
 import { useShallow } from "zustand/shallow"
 
 import { useShowAITranslation } from "~/atoms/ai-translation"
+import { useMagpieModel } from "~/atoms/magpie"
 import { useActionLanguage } from "~/atoms/settings/general"
 import { useUISettingKey } from "~/atoms/settings/ui"
 import { RelativeTime } from "~/components/ui/datetime"
@@ -16,6 +17,7 @@ import { useFeedSafeUrl } from "~/hooks/common/useFeedSafeUrl"
 import { useTitleCaseIfEnglish } from "~/hooks/common/useTitleCaseIfEnglish"
 import type { FeedIconEntry } from "~/modules/feed/feed-icon"
 import { FeedIcon } from "~/modules/feed/feed-icon"
+import { useMagpieTranslation } from "~/modules/magpie/article"
 import { getPreferredTitle } from "~/store/feed/hooks"
 
 import { EntryTranslation } from "../../entry-column/translation"
@@ -73,13 +75,25 @@ export const EntryTitle = ({
   const feed = useFeedById(entry?.feedId)
   const inbox = useInboxById(entry?.inboxId)
   const populatedFullHref = useFeedSafeUrl(entryId)
-  const enableTranslation = useShowAITranslation()
+  const translationSetting = useEntry(entryId, (entry) => entry.settings?.translation)
+  const enableTranslation = useShowAITranslation(Boolean(translationSetting))
+  const magpieModel = useMagpieModel()
   const actionLanguage = useActionLanguage()
-  const translation = useEntryTranslation({
+  const foloTranslation = useEntryTranslation({
     entryId,
     language: actionLanguage,
     enabled: enableTranslation,
   })
+
+  const magpieTitle = useMagpieTranslation({
+    entryId,
+    language: actionLanguage,
+    target: "title",
+    enabled: enableTranslation,
+  })
+  const translation = magpieModel
+    ? { title: enableTranslation ? magpieTitle.data : undefined }
+    : foloTranslation
 
   const titleCaseIfEnglish = useTitleCaseIfEnglish()
 

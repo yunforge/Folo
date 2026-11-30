@@ -6,6 +6,8 @@ import { merge } from "es-toolkit/compat"
 import { nanoid } from "nanoid"
 import type { StateCreator } from "zustand"
 
+import { isMagpieChat } from "~/atoms/magpie"
+
 import { AIPersistService } from "../../services"
 import { createChatTitleHandler, createChatTransport } from "../transport"
 import type { BizUIMessage, SendingUIMessage } from "../types"
@@ -84,7 +86,7 @@ export class ChatSliceActions {
 
   async markSessionSynced() {
     const currentChatId = this.get().chatId
-    if (!currentChatId) {
+    if (!currentChatId || isMagpieChat(currentChatId)) {
       return
     }
 

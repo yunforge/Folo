@@ -3,6 +3,7 @@ import { useCallback } from "react"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 
+import { getMagpieModel } from "~/atoms/magpie"
 import { getFetchErrorMessage } from "~/lib/error-parser"
 
 import { useChatBlockActions } from "../store/hooks"
@@ -67,6 +68,11 @@ export function useFileUpload(
 
   const uploadFile = useCallback(
     async (file: File, id?: string): Promise<ProcessFileResult> => {
+      if (getMagpieModel()) {
+        const error = t("magpie.unsupported_context")
+        if (showErrorToast) toast.error(error)
+        return { success: false, error }
+      }
       // Create initial file attachment for immediate UI feedback
 
       const initialFileAttachment: FileAttachment = {

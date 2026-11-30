@@ -8,6 +8,7 @@ import { $createParagraphNode, $getRoot, createEditor } from "lexical"
 import { nanoid } from "nanoid"
 import { useEffect, useMemo, useRef } from "react"
 
+import { useMagpieModel } from "~/atoms/magpie"
 import { getShortcutEffectivePrompt, useAISettingValue } from "~/atoms/settings/ai"
 import { useGeneralSettingKey } from "~/atoms/settings/general"
 import { ROUTE_FEED_IN_FOLDER, ROUTE_FEED_PENDING } from "~/constants"
@@ -101,7 +102,8 @@ export const useAutoTimelineSummaryShortcut = () => {
   })
   const previousContextKeyRef = useRef<string | null>(null)
 
-  const isAllTimeline = isTimelineSummaryAutoContext({ entryId })
+  const magpieModel = useMagpieModel()
+  const isAllTimeline = !magpieModel && isTimelineSummaryAutoContext({ entryId })
 
   const defaultShortcut = useMemo(() => {
     const shortcuts = aiSettings.shortcuts ?? []

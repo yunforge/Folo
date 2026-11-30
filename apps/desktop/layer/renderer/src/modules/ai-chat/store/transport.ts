@@ -3,10 +3,13 @@ import type { HttpChatTransportInitOptions, UIMessageChunk } from "ai"
 import { HttpChatTransport, parseJsonEventStream, uiMessageChunkSchema } from "ai"
 import { t } from "i18next"
 
+import { getMagpieModel, isMagpieChat, markMagpieChat } from "~/atoms/magpie"
+
 import { getAIModelState } from "../atoms/session"
 import { AIPersistService } from "../services"
 import { createChatStreamTimeout } from "../utils/chat-stream-timeout"
 import { withInactivityTimeout } from "../utils/stream-timeout"
+import { sendMagpieChat } from "./magpie-transport"
 import type { BizUIMessage } from "./types"
 
 type TitleHandlerPersistOption = boolean | ((title: string) => void | Promise<void>)
@@ -171,9 +174,29 @@ class ExtendChatTransport extends HttpChatTransport<BizUIMessage> {
     }
   }
 
+  override async sendMessages(
+    options: Parameters<HttpChatTransport<BizUIMessage>["sendMessages"]>[0],
+  ) {
+    const model = getMagpieModel()
+    const magpieChat = isMagpieChat(options.chatId)
+    if (!model) {
+      if (magpieChat) throw new Error(t("magpie.local_chat", { ns: "ai" }))
+      return super.sendMessages(options)
+    }
+
+    if (!magpieChat) {
+      const session = await AIPersistService.getChatSession(options.chatId)
+      if (session && !session.isLocal) throw new Error(t("magpie.cloud_chat", { ns: "ai" }))
+      markMagpieChat(options.chatId)
+    }
+
+    return sendMagpieChat(model, options, this.options.onValue)
+  }
+
   override reconnectToStream(
     options: Parameters<HttpChatTransport<BizUIMessage>["reconnectToStream"]>[0],
   ) {
+    if (getMagpieModel() || isMagpieChat(options.chatId)) return Promise.resolve(null)
     options.chatId = encodeURIComponent(options.chatId)
     return super.reconnectToStream(options)
   }

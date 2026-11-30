@@ -3,6 +3,7 @@ import { cn } from "@follow/utils/utils"
 import { memo, useCallback, useEffect, useMemo, useRef } from "react"
 import { useTranslation } from "react-i18next"
 
+import { useMagpieModel } from "~/atoms/magpie"
 import { useGeneralSettingKey } from "~/atoms/settings/general"
 import { useRouteParamsSelector } from "~/hooks/biz/useRouteParams"
 import { useDisplayBlocks } from "~/modules/ai-chat/hooks/useDisplayBlocks"
@@ -20,6 +21,7 @@ const MAX_VISIBLE_BLOCKS = 4
 
 export const AIChatContextBar: Component = memo(({ className }) => {
   const { t } = useTranslation("ai")
+  const magpieModel = useMagpieModel()
   const blocks = useAIChatStore()((s) => s.blocks)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const { handleFileInputChange } = useFileUploadWithDefaults()
@@ -39,7 +41,7 @@ export const AIChatContextBar: Component = memo(({ className }) => {
     return i.feedId
   })
   useEffect(() => {
-    if (typeof view === "number") {
+    if (!magpieModel && typeof view === "number") {
       addOrUpdateBlock({
         id: BlockSliceAction.SPECIAL_TYPES.mainView,
         type: "mainView",
@@ -52,10 +54,10 @@ export const AIChatContextBar: Component = memo(({ className }) => {
     return () => {
       removeBlock(BlockSliceAction.SPECIAL_TYPES.mainView)
     }
-  }, [addOrUpdateBlock, view, removeBlock])
+  }, [addOrUpdateBlock, view, removeBlock, magpieModel])
 
   useEffect(() => {
-    if (feedId) {
+    if (!magpieModel && feedId) {
       addOrUpdateBlock({
         id: BlockSliceAction.SPECIAL_TYPES.mainFeed,
         type: "mainFeed",
@@ -67,12 +69,12 @@ export const AIChatContextBar: Component = memo(({ className }) => {
     return () => {
       removeBlock(BlockSliceAction.SPECIAL_TYPES.mainFeed)
     }
-  }, [addOrUpdateBlock, feedId, removeBlock])
+  }, [addOrUpdateBlock, feedId, removeBlock, magpieModel])
 
   // Add unreadOnly context block only when unreadOnly is enabled
   const unreadOnly = useGeneralSettingKey("unreadOnly")
   useEffect(() => {
-    if (unreadOnly) {
+    if (!magpieModel && unreadOnly) {
       addOrUpdateBlock({
         id: BlockSliceAction.SPECIAL_TYPES.unreadOnly,
         type: "unreadOnly",
@@ -85,7 +87,7 @@ export const AIChatContextBar: Component = memo(({ className }) => {
     return () => {
       removeBlock(BlockSliceAction.SPECIAL_TYPES.unreadOnly)
     }
-  }, [addOrUpdateBlock, unreadOnly, removeBlock])
+  }, [addOrUpdateBlock, unreadOnly, removeBlock, magpieModel])
 
   const displayBlocks = useDisplayBlocks(blocks)
 
@@ -117,12 +119,13 @@ export const AIChatContextBar: Component = memo(({ className }) => {
 
   return (
     <div className={cn("flex items-center gap-2 px-4 py-3", className)}>
-      <MentionButton />
+      {!magpieModel && <MentionButton />}
 
       {/* File Upload Button */}
       <button
         type="button"
         onClick={handleAttachFile}
+        disabled={Boolean(magpieModel)}
         className="flex size-7 shrink-0 items-center justify-center rounded-md border border-border bg-material-medium text-text-secondary transition-colors hover:bg-material-thin hover:text-text-secondary"
         title={t("chat.context.upload_files")}
       >

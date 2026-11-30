@@ -12,8 +12,13 @@ import { useUserRole } from "@follow/store/user/hooks"
 import { doesTextContainHTML } from "@follow/utils/utils"
 import { useMemo } from "react"
 
-import { useShowAITranslationAuto, useShowAITranslationOnce } from "~/atoms/ai-translation"
+import {
+  toggleShowAITranslationOnce,
+  useShowAITranslationAuto,
+  useShowAITranslationOnce,
+} from "~/atoms/ai-translation"
 import { MENU_ITEM_SEPARATOR, MenuItemSeparator, MenuItemText } from "~/atoms/context-menu"
+import { useMagpieModel } from "~/atoms/magpie"
 import {
   getReadabilityStatus,
   ReadabilityStatus,
@@ -256,6 +261,7 @@ export const useEntryActions = ({ entryId, view }: { entryId: string; view: Feed
 
   const isShowAITranslationAuto = useShowAITranslationAuto(!!entry?.translation)
   const isShowAITranslationOnce = useShowAITranslationOnce()
+  const magpieModel = useMagpieModel()
 
   const runCmdFn = useRunCommandFn()
   const hasEntry = !!entry
@@ -380,14 +386,16 @@ export const useEntryActions = ({ entryId, view }: { entryId: string; view: Feed
       }),
       new EntryActionMenuItem({
         id: COMMAND_ID.entry.toggleAITranslation,
-        onClick: runCmdFn(COMMAND_ID.entry.toggleAITranslation, []),
+        onClick: magpieModel
+          ? toggleShowAITranslationOnce
+          : runCmdFn(COMMAND_ID.entry.toggleAITranslation, []),
         hide:
           isShowAITranslationAuto ||
           ([FeedViewType.SocialMedia, FeedViewType.Videos] as (number | undefined)[]).includes(
             view,
           ),
         active: isShowAITranslationOnce,
-        disabled: userRole === UserRole.Free || userRole === UserRole.Trial,
+        disabled: !magpieModel && (userRole === UserRole.Free || userRole === UserRole.Trial),
         entryId,
       }),
       new EntryActionMenuItem({

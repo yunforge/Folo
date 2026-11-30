@@ -5,6 +5,7 @@ import { useUserRole } from "@follow/store/user/hooks"
 import type { FC } from "react"
 import { memo } from "react"
 
+import { useMagpieModel } from "~/atoms/magpie"
 import { useActionLanguage, useGeneralSettingKey } from "~/atoms/settings/general"
 
 import { getItemComponentByView } from "./Items/getItemComponentByView"
@@ -23,17 +24,20 @@ const EntryItemImpl = memo(function EntryItemImpl({
   currentFeedTitle,
   isFirstItem,
 }: EntryItemProps) {
+  const magpieModel = useMagpieModel()
   const enableTranslation = useGeneralSettingKey("translation")
   const translationMode = useGeneralSettingKey("translationMode")
   const actionLanguage = useActionLanguage()
   const userRole = useUserRole()
   const shouldPrefetchTranslation = enableTranslation && !isFreeRole(userRole)
-  const translation = useEntryTranslation({
+  const cloudTranslation = useEntryTranslation({
     entryId,
     language: actionLanguage,
     enabled: enableTranslation,
   })
+  const translation = magpieModel ? undefined : cloudTranslation
   usePrefetchEntryTranslation({
+    skip: Boolean(magpieModel),
     entryIds: [entryId],
     enabled: shouldPrefetchTranslation,
     language: actionLanguage,

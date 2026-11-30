@@ -7,6 +7,7 @@ import { CliService } from "./services/cli"
 import { DebugService } from "./services/debug"
 import { DockService } from "./services/dock"
 import { IntegrationService } from "./services/integration"
+import { MagpieService } from "./services/magpie"
 import { MenuService } from "./services/menu"
 import { NotionService } from "./services/notion"
 import { ReaderService } from "./services/reader"
@@ -19,6 +20,7 @@ const services = createServices([
   CliService,
   DebugService,
   DockService,
+  MagpieService,
   MenuService,
   ReaderService,
   SettingService,

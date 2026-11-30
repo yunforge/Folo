@@ -8,9 +8,11 @@ import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 
 import { useShowAITranslation } from "~/atoms/ai-translation"
+import { useMagpieModel } from "~/atoms/magpie"
 import { useEntryIsInReadability, useEntryIsInReadabilitySuccess } from "~/atoms/readability"
 import { useActionLanguage, useGeneralSettingKey } from "~/atoms/settings/general"
 import { useModalStack } from "~/components/ui/modal/stacked/hooks"
+import { useMagpieTranslation } from "~/modules/magpie/article"
 
 import { ImageGalleryContent } from "./components/ImageGalleryContent"
 
@@ -40,15 +42,16 @@ export const useGalleryModal = () => {
 
 export const useEntryContent = (entryId: string) => {
   const entry = useEntry(entryId, (state) => {
-    const { inboxHandle, content, readabilityContent } = state
-    return { inboxId: inboxHandle, content, readabilityContent }
+    const { inboxHandle, content, readabilityContent, settings } = state
+    return { inboxId: inboxHandle, content, readabilityContent, translation: settings?.translation }
   })
   const { error, data, isPending } = usePrefetchEntryDetail(entryId)
 
   const isInReadabilityMode = useEntryIsInReadability(entryId)
   const isReadabilitySuccess = useEntryIsInReadabilitySuccess(entryId)
 
-  const enableTranslation = useShowAITranslation()
+  const model = useMagpieModel()
+  const enableTranslation = useShowAITranslation(Boolean(entry?.translation))
   const userRole = useUserRole()
   const shouldPrefetchTranslation = enableTranslation && !isFreeRole(userRole)
   const actionLanguage = useActionLanguage()
@@ -58,13 +61,23 @@ export const useEntryContent = (entryId: string) => {
     language: actionLanguage,
     enabled: enableTranslation,
   })
+  const target = isReadabilitySuccess ? "readabilityContent" : "content"
   usePrefetchEntryTranslation({
+    skip: Boolean(model),
     entryIds: [entryId],
     enabled: shouldPrefetchTranslation,
     language: actionLanguage,
     withContent: true,
-    target: isReadabilitySuccess ? "readabilityContent" : "content",
+    target,
     mode: translationMode,
+  })
+
+  const localTranslation = useMagpieTranslation({
+    entryId,
+    language: actionLanguage,
+    target,
+    enabled: enableTranslation,
+    bilingual: translationMode === "bilingual",
   })
 
   return useMemo(() => {
@@ -74,13 +87,20 @@ export const useEntryContent = (entryId: string) => {
     const translatedContent = isInReadabilityMode
       ? contentTranslated?.readabilityContent
       : contentTranslated?.content
-    const content = translatedContent || entryContent
+    const content =
+      (model ? enableTranslation && localTranslation.data : translatedContent) || entryContent
     return {
       content,
       error,
       isPending,
+      localTranslatedContent: model && enableTranslation ? localTranslation.data : undefined,
+      translationError: model && enableTranslation ? localTranslation.error : null,
     }
   }, [
+    model,
+    enableTranslation,
+    localTranslation.data,
+    localTranslation.error,
     contentTranslated?.content,
     contentTranslated?.readabilityContent,
     data?.content,

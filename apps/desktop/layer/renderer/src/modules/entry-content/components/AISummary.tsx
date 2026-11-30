@@ -1,13 +1,14 @@
 import { useEntry } from "@follow/store/entry/hooks"
-import { usePrefetchSummary } from "@follow/store/summary/hooks"
 import { cn } from "@follow/utils/utils"
 import { useTranslation } from "react-i18next"
 
 import { useShowAISummary } from "~/atoms/ai-summary"
+import { useMagpieModel } from "~/atoms/magpie"
 import { useEntryIsInReadabilitySuccess } from "~/atoms/readability"
 import { setAIPanelVisibility, useAIPanelVisibility } from "~/atoms/settings/ai"
 import { useActionLanguage } from "~/atoms/settings/general"
 import { AISummaryCardBase } from "~/components/ui/ai-summary-card"
+import { useArticleSummary } from "~/modules/magpie/article"
 
 export function AISummary({ entryId }: { entryId: string }) {
   const { t } = useTranslation()
@@ -15,12 +16,13 @@ export function AISummary({ entryId }: { entryId: string }) {
   const isInReadabilitySuccess = useEntryIsInReadabilitySuccess(entryId)
   const showAISummary = useShowAISummary(summarySetting)
 
+  const magpieModel = useMagpieModel()
   const actionLanguage = useActionLanguage()
 
   // AI Chat panel state
   const isAIPanelVisible = useAIPanelVisibility()
 
-  const summary = usePrefetchSummary({
+  const summary = useArticleSummary({
     actionLanguage,
     entryId,
     target: isInReadabilitySuccess ? "readabilityContent" : "content",
@@ -49,6 +51,13 @@ export function AISummary({ entryId }: { entryId: string }) {
       showAskAIButton={shouldShowAskAI}
       onAskAI={handleAskAI}
       error={summary.error}
+      footerContent={
+        magpieModel && summary.error ? (
+          <p role="alert" className="mt-2 text-sm text-red">
+            {summary.error.message}
+          </p>
+        ) : undefined
+      }
     />
   )
 }

@@ -14,6 +14,7 @@ let lastTranslationMode: TranslationMode | null = null
 export const usePrefetchEntryTranslation = ({
   entryIds,
   withContent,
+  skip = false,
   target = "content",
   enabled,
   language,
@@ -21,6 +22,7 @@ export const usePrefetchEntryTranslation = ({
 }: {
   entryIds: string[]
   withContent?: boolean
+  skip?: boolean
   target?: "content" | "readabilityContent"
   enabled: boolean
   language: SupportedActionLanguage
@@ -49,26 +51,34 @@ export const usePrefetchEntryTranslation = ({
   const isLoggedIn = useIsLoggedIn()
 
   return useQueries({
-    queries: isLoggedIn
-      ? entryList.map((entry) => {
-          const entryId = entry.id
-          const targetContent =
-            target === "readabilityContent" ? entry.readabilityContent : entry.content
-          const finalWithContent = withContent && !!targetContent
+    queries:
+      isLoggedIn && !skip
+        ? entryList.map((entry) => {
+            const entryId = entry.id
+            const targetContent =
+              target === "readabilityContent" ? entry.readabilityContent : entry.content
+            const finalWithContent = withContent && !!targetContent
 
-          return {
-            queryKey: ["translation", entryId, language, finalWithContent, target, translationMode],
-            queryFn: () =>
-              translationSyncService.generateTranslation({
+            return {
+              queryKey: [
+                "translation",
                 entryId,
                 language,
-                withContent: finalWithContent,
+                finalWithContent,
                 target,
-                mode: translationMode,
-              }),
-          }
-        })
-      : [],
+                translationMode,
+              ],
+              queryFn: () =>
+                translationSyncService.generateTranslation({
+                  entryId,
+                  language,
+                  withContent: finalWithContent,
+                  target,
+                  mode: translationMode,
+                }),
+            }
+          })
+        : [],
   })
 }
 

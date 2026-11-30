@@ -1,11 +1,13 @@
 import { Label } from "@follow/components/ui/label/index.js"
 import { useTranslation } from "react-i18next"
 
+import { isMagpieAvailable } from "~/atoms/magpie"
 import { setAISetting, useAISettingValue } from "~/atoms/settings/ai"
 
 import { createDefineSettingItem } from "../helper/builder"
 import { createSettingBuilder } from "../helper/setting-builder"
 import { ByokSection } from "./ai/byok"
+import { MagpieSection } from "./ai/MagpieSection"
 import { MCPServicesSection } from "./ai/mcp/MCPServicesSection"
 import { PanelStyleSection } from "./ai/PanelStyleSection"
 import { PersonalizePromptSection } from "./ai/PersonalizePromptSection"
@@ -28,6 +30,9 @@ export const SettingAI = () => {
     <div className="mt-4">
       <SettingBuilder
         settings={[
+          isMagpieAvailable() && { type: "title", value: t("magpie.title") },
+          isMagpieAvailable() && MagpieSection,
+
           {
             type: "title",
             value: t("features.title"),
