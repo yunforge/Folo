@@ -12,8 +12,6 @@ import { useTranslation } from "react-i18next"
 import { setMagpieModel, useMagpieModel } from "~/atoms/magpie"
 import { getMagpieClient } from "~/modules/magpie/client"
 
-const foloValue = "folo:cloud"
-
 export function MagpieSection() {
   const { t } = useTranslation("ai")
   const selectedModel = useMagpieModel()
@@ -29,17 +27,17 @@ export function MagpieSection() {
     <section className="space-y-2">
       <Label htmlFor="magpie-model">{t("magpie.model")}</Label>
       <p className="text-sm text-text-secondary">{t("magpie.description")}</p>
-      <Select
-        value={selectedModel || foloValue}
-        onValueChange={(value) => setMagpieModel(value === foloValue ? "" : value)}
-      >
+      <Select value={selectedModel} onValueChange={setMagpieModel} disabled={models.length === 0}>
         <SelectTrigger id="magpie-model" className="max-w-full">
-          <SelectValue />
+          <SelectValue placeholder={t("magpie.select_model")} />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={foloValue}>{t("magpie.folo")}</SelectItem>
           {models.map((model) => (
-            <SelectItem key={model} value={model}>
+            <SelectItem
+              key={model}
+              value={model}
+              className="focus:bg-fill-secondary focus:text-text data-[highlighted]:bg-fill-secondary data-[highlighted]:text-text"
+            >
               {model}
             </SelectItem>
           ))}

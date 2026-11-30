@@ -3,7 +3,7 @@ import { cn } from "@follow/utils/utils"
 import { useTranslation } from "react-i18next"
 
 import { useShowAISummary } from "~/atoms/ai-summary"
-import { useMagpieModel } from "~/atoms/magpie"
+import { isMagpieAvailable, useMagpieModel } from "~/atoms/magpie"
 import { useEntryIsInReadabilitySuccess } from "~/atoms/readability"
 import { setAIPanelVisibility, useAIPanelVisibility } from "~/atoms/settings/ai"
 import { useActionLanguage } from "~/atoms/settings/general"
@@ -12,6 +12,7 @@ import { useArticleSummary } from "~/modules/magpie/article"
 
 export function AISummary({ entryId }: { entryId: string }) {
   const { t } = useTranslation()
+  const desktop = isMagpieAvailable()
   const summarySetting = useEntry(entryId, (state) => state.settings?.summary)
   const isInReadabilitySuccess = useEntryIsInReadabilitySuccess(entryId)
   const showAISummary = useShowAISummary(summarySetting)
@@ -52,9 +53,9 @@ export function AISummary({ entryId }: { entryId: string }) {
       onAskAI={handleAskAI}
       error={summary.error}
       footerContent={
-        magpieModel && summary.error ? (
+        desktop && (!magpieModel || summary.error) ? (
           <p role="alert" className="mt-2 text-sm text-red">
-            {summary.error.message}
+            {summary.error?.message || t("magpie.select_model", { ns: "ai" })}
           </p>
         ) : undefined
       }

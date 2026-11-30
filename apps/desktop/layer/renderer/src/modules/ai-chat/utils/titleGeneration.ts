@@ -1,6 +1,6 @@
 import { t } from "i18next"
 
-import { getMagpieModel, isMagpieChat } from "~/atoms/magpie"
+import { getMagpieModel, isMagpieAvailable, isMagpieChat } from "~/atoms/magpie"
 import { followClient } from "~/lib/api-client"
 import { getMagpieClient } from "~/modules/magpie/client"
 
@@ -42,6 +42,7 @@ export const generateChatTitle = async (chatId: string, messages: SendingUIMessa
     ])
   }
 
+  if (isMagpieAvailable()) throw new Error(t("magpie.select_model", { ns: "ai" }))
   if (isMagpieChat(chatId)) throw new Error(t("magpie.local_chat", { ns: "ai" }))
 
   // A failed request throws, so the caller can say the title could not be generated

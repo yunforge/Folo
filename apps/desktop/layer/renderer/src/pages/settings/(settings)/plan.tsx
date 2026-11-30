@@ -1,3 +1,4 @@
+import { isMagpieAvailable } from "~/atoms/magpie"
 import { SettingPlan } from "~/modules/settings/tabs/plan"
 import { SettingsTitle } from "~/modules/settings/title"
 import { defineSettingPageData } from "~/modules/settings/utils"
@@ -10,7 +11,8 @@ export const handle = defineSettingPageData({
   name: "titles.plan.short",
   title: "titles.plan.long",
   priority,
-  hideIf: (ctx, serverConfigs) => ctx.isInMASReview || !serverConfigs?.PAYMENT_ENABLED,
+  hideIf: (ctx, serverConfigs) =>
+    isMagpieAvailable() || ctx.isInMASReview || !serverConfigs?.PAYMENT_ENABLED,
 })
 
 export function Component() {

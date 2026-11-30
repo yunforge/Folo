@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 
 import { useShowAITranslation } from "~/atoms/ai-translation"
-import { useMagpieModel } from "~/atoms/magpie"
+import { isMagpieAvailable, useMagpieModel } from "~/atoms/magpie"
 import { useEntryIsInReadability, useEntryIsInReadabilitySuccess } from "~/atoms/readability"
 import { useActionLanguage, useGeneralSettingKey } from "~/atoms/settings/general"
 import { useModalStack } from "~/components/ui/modal/stacked/hooks"
@@ -51,6 +51,7 @@ export const useEntryContent = (entryId: string) => {
   const isReadabilitySuccess = useEntryIsInReadabilitySuccess(entryId)
 
   const model = useMagpieModel()
+  const desktop = isMagpieAvailable()
   const enableTranslation = useShowAITranslation(Boolean(entry?.translation))
   const userRole = useUserRole()
   const shouldPrefetchTranslation = enableTranslation && !isFreeRole(userRole)
@@ -63,7 +64,7 @@ export const useEntryContent = (entryId: string) => {
   })
   const target = isReadabilitySuccess ? "readabilityContent" : "content"
   usePrefetchEntryTranslation({
-    skip: Boolean(model),
+    skip: desktop,
     entryIds: [entryId],
     enabled: shouldPrefetchTranslation,
     language: actionLanguage,
@@ -88,7 +89,7 @@ export const useEntryContent = (entryId: string) => {
       ? contentTranslated?.readabilityContent
       : contentTranslated?.content
     const content =
-      (model ? enableTranslation && localTranslation.data : translatedContent) || entryContent
+      (desktop ? enableTranslation && localTranslation.data : translatedContent) || entryContent
     return {
       content,
       error,
@@ -98,6 +99,7 @@ export const useEntryContent = (entryId: string) => {
     }
   }, [
     model,
+    desktop,
     enableTranslation,
     localTranslation.data,
     localTranslation.error,

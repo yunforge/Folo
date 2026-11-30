@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next"
 import { useShallow } from "zustand/shallow"
 
 import { useShowAITranslation } from "~/atoms/ai-translation"
-import { useMagpieModel } from "~/atoms/magpie"
+import { isMagpieAvailable } from "~/atoms/magpie"
 import { useActionLanguage } from "~/atoms/settings/general"
 import { useUISettingKey } from "~/atoms/settings/ui"
 import { RelativeTime } from "~/components/ui/datetime"
@@ -77,7 +77,7 @@ export const EntryTitle = ({
   const populatedFullHref = useFeedSafeUrl(entryId)
   const translationSetting = useEntry(entryId, (entry) => entry.settings?.translation)
   const enableTranslation = useShowAITranslation(Boolean(translationSetting))
-  const magpieModel = useMagpieModel()
+  const desktop = isMagpieAvailable()
   const actionLanguage = useActionLanguage()
   const foloTranslation = useEntryTranslation({
     entryId,
@@ -91,7 +91,7 @@ export const EntryTitle = ({
     target: "title",
     enabled: enableTranslation,
   })
-  const translation = magpieModel
+  const translation = desktop
     ? { title: enableTranslation ? magpieTitle.data : undefined }
     : foloTranslation
 

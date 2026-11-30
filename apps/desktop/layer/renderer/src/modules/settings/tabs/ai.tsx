@@ -25,13 +25,14 @@ export const AI_SETTING_SECTION_IDS = {
 
 export const SettingAI = () => {
   const { t } = useTranslation("ai")
+  const desktop = isMagpieAvailable()
 
   return (
     <div className="mt-4">
       <SettingBuilder
         settings={[
-          isMagpieAvailable() && { type: "title", value: t("magpie.title") },
-          isMagpieAvailable() && MagpieSection,
+          desktop && { type: "title", value: t("magpie.title") },
+          desktop && MagpieSection,
 
           {
             type: "title",
@@ -81,11 +82,11 @@ export const SettingAI = () => {
           },
           ByokSection,
 
-          {
+          !desktop && {
             type: "title",
             value: t("usage_analysis.title"),
           },
-          UsageAnalysisSection,
+          !desktop && UsageAnalysisSection,
           AISecurityDisclosureSection,
         ]}
       />

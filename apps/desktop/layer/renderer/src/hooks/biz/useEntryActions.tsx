@@ -18,7 +18,7 @@ import {
   useShowAITranslationOnce,
 } from "~/atoms/ai-translation"
 import { MENU_ITEM_SEPARATOR, MenuItemSeparator, MenuItemText } from "~/atoms/context-menu"
-import { useMagpieModel } from "~/atoms/magpie"
+import { isMagpieAvailable } from "~/atoms/magpie"
 import {
   getReadabilityStatus,
   ReadabilityStatus,
@@ -261,7 +261,7 @@ export const useEntryActions = ({ entryId, view }: { entryId: string; view: Feed
 
   const isShowAITranslationAuto = useShowAITranslationAuto(!!entry?.translation)
   const isShowAITranslationOnce = useShowAITranslationOnce()
-  const magpieModel = useMagpieModel()
+  const desktop = isMagpieAvailable()
 
   const runCmdFn = useRunCommandFn()
   const hasEntry = !!entry
@@ -386,7 +386,7 @@ export const useEntryActions = ({ entryId, view }: { entryId: string; view: Feed
       }),
       new EntryActionMenuItem({
         id: COMMAND_ID.entry.toggleAITranslation,
-        onClick: magpieModel
+        onClick: desktop
           ? toggleShowAITranslationOnce
           : runCmdFn(COMMAND_ID.entry.toggleAITranslation, []),
         hide:
@@ -395,7 +395,7 @@ export const useEntryActions = ({ entryId, view }: { entryId: string; view: Feed
             view,
           ),
         active: isShowAITranslationOnce,
-        disabled: !magpieModel && (userRole === UserRole.Free || userRole === UserRole.Trial),
+        disabled: !desktop && (userRole === UserRole.Free || userRole === UserRole.Trial),
         entryId,
       }),
       new EntryActionMenuItem({

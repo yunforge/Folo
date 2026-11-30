@@ -10,6 +10,7 @@ import { memo, useCallback, useLayoutEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useNavigate } from "react-router"
 
+import { isMagpieAvailable } from "~/atoms/magpie"
 import { useIsInMASReview, useServerConfigs } from "~/atoms/server-configs"
 import {
   DropdownMenu,
@@ -59,6 +60,7 @@ export const ProfileButton: FC<ProfileButtonProps> = memo((props) => {
 
   const role = useUserRole()
   const isInMASReview = useIsInMASReview()
+  const showPlan = !isMagpieAvailable() && !isInMASReview && serverConfig?.PAYMENT_ENABLED
 
   if (status !== "authenticated" && !user) {
     return (
@@ -114,7 +116,7 @@ export const ProfileButton: FC<ProfileButtonProps> = memo((props) => {
             <EllipsisHorizontalTextWithTooltip className="mx-auto max-w-[20ch] truncate text-lg">
               {user?.name}
             </EllipsisHorizontalTextWithTooltip>
-            {!isInMASReview && serverConfig?.PAYMENT_ENABLED ? (
+            {showPlan ? (
               <UserProBadge
                 role={role}
                 withText
@@ -139,7 +141,7 @@ export const ProfileButton: FC<ProfileButtonProps> = memo((props) => {
 
         <DropdownMenuSeparator />
 
-        {!isInMASReview && serverConfig?.PAYMENT_ENABLED && (
+        {showPlan && (
           <DropdownMenuItem
             className="pl-3"
             onClick={() => {

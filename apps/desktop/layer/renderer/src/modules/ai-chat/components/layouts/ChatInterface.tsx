@@ -17,7 +17,7 @@ import type { RefObject } from "react"
 import { use, useEffect, useMemo, useRef, useState } from "react"
 import { useEventCallback, useEventListener } from "usehooks-ts"
 
-import { isMagpieChat, useMagpieModel } from "~/atoms/magpie"
+import { isMagpieAvailable } from "~/atoms/magpie"
 import { useAISettingKey } from "~/atoms/settings/ai"
 import { useActionLanguage } from "~/atoms/settings/general"
 import { ErrorBoundary } from "~/components/common/ErrorBoundary"
@@ -263,8 +263,7 @@ const ChatInterfaceContent = ({ centerInputOnEmpty, visualOffsetY }: ChatInterfa
 
   const { handleScroll } = useAttachScrollBeyond()
 
-  const magpieModel = useMagpieModel()
-  const localMode = Boolean(magpieModel) || isMagpieChat(currentChatId)
+  const localMode = isMagpieAvailable()
   const { data: configuration } = useAIConfiguration()
   const shouldHideResetDetails = userRole ? isFreeRole(userRole) : false
 

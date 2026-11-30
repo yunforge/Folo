@@ -4,7 +4,7 @@ import { usePrefetchSummary as useFoloSummary } from "@follow/store/summary/hook
 import { useQuery } from "@tanstack/react-query"
 import { escape } from "es-toolkit/compat"
 
-import { useMagpieModel } from "~/atoms/magpie"
+import { isMagpieAvailable, useMagpieModel } from "~/atoms/magpie"
 
 import { articleText } from "./article-text"
 import { getMagpieClient } from "./client"
@@ -15,7 +15,8 @@ export function useArticleSummary(options: Parameters<typeof useFoloSummary>[0])
   const model = useMagpieModel()
   const { entryId, target, actionLanguage, enabled } = options
   const source = useEntry(entryId, (entry) => entry[target] ?? entry.description)
-  const cloud = useFoloSummary({ ...options, enabled: !model && enabled !== false })
+  const desktop = isMagpieAvailable()
+  const cloud = useFoloSummary({ ...options, enabled: !desktop && enabled !== false })
   const local = useQuery({
     queryKey: ["magpie-summary", model, entryId, target, actionLanguage, source],
     enabled: Boolean(model && enabled !== false && source),
@@ -31,7 +32,7 @@ export function useArticleSummary(options: Parameters<typeof useFoloSummary>[0])
         { role: "user", content: articleText(source ?? "") },
       ]),
   })
-  return model ? local : cloud
+  return desktop ? local : cloud
 }
 
 export function useMagpieTranslation({

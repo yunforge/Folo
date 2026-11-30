@@ -20,7 +20,7 @@ import { memo, useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { useShowAITranslation } from "~/atoms/ai-translation"
-import { useMagpieModel } from "~/atoms/magpie"
+import { isMagpieAvailable } from "~/atoms/magpie"
 import { useEntryIsInReadability } from "~/atoms/readability"
 import { useActionLanguage } from "~/atoms/settings/general"
 import { AppErrorBoundary } from "~/components/common/AppErrorBoundary"
@@ -80,7 +80,7 @@ const EntryContentImpl: Component<EntryContentProps> = ({
 
   const { error, content, isPending, localTranslatedContent, translationError } =
     useEntryContent(entryId)
-  const magpieModel = useMagpieModel()
+  const desktop = isMagpieAvailable()
   const enableTranslation = useShowAITranslation()
   const actionLanguage = useActionLanguage()
   const entryTranslation = useEntryTranslation({
@@ -151,13 +151,13 @@ const EntryContentImpl: Component<EntryContentProps> = ({
 
   const scrollerRefObject = React.useMemo(() => ({ current: scrollerRef }), [scrollerRef])
   const layoutTranslation = React.useMemo(() => {
-    if (magpieModel) return localTranslatedContent ? { content: localTranslatedContent } : undefined
+    if (desktop) return localTranslatedContent ? { content: localTranslatedContent } : undefined
     if (!entryTranslation) return undefined
     return {
       content: entryTranslation.content ?? undefined,
       title: entryTranslation.title ?? undefined,
     }
-  }, [entryTranslation, localTranslatedContent, magpieModel])
+  }, [entryTranslation, localTranslatedContent, desktop])
   return (
     <div className={cn(className, "flex flex-col @container")}>
       <EntryTitleMetaHandler entryId={entryId} />

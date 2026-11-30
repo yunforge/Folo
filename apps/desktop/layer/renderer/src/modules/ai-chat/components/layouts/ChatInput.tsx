@@ -11,7 +11,7 @@ import { memo, use, useCallback, useImperativeHandle, useRef, useState } from "r
 import { useTranslation } from "react-i18next"
 import { matchKeybindingPress, parseKeybinding } from "tinykeys"
 
-import { useMagpieModel } from "~/atoms/magpie"
+import { isMagpieAvailable, useMagpieModel } from "~/atoms/magpie"
 import { AIChatContextBar } from "~/modules/ai-chat/components/layouts/AIChatContextBar"
 import { COMMAND_ID } from "~/modules/command/commands/id"
 import { getCommand } from "~/modules/command/hooks/use-command"
@@ -71,6 +71,7 @@ export const ChatInput = memo(
     const { t } = useTranslation("ai")
     const status = useChatStatus()
     const magpieModel = useMagpieModel()
+    const desktop = isMagpieAvailable()
     const chatActions = useChatActions()
     const mainEntryId = useMainEntryId()
 
@@ -199,7 +200,7 @@ export const ChatInput = memo(
               plugins={
                 scene === "onboarding"
                   ? []
-                  : magpieModel
+                  : desktop
                     ? localEditorPlugins
                     : [MentionPlugin, ShortcutPlugin, FileUploadPlugin, SelectedTextPlugin]
               }
@@ -224,12 +225,12 @@ export const ChatInput = memo(
                 <AIChatContextBar className="border-0 bg-transparent p-0" />
               </div>
               <div className="flex items-center gap-3 self-start">
-                {magpieModel ? (
+                {desktop ? (
                   <span
-                    title={magpieModel}
+                    title={magpieModel || t("magpie.select_model")}
                     className="max-w-40 truncate text-xs text-text-secondary"
                   >
-                    {magpieModel}
+                    {magpieModel || t("magpie.select_model")}
                   </span>
                 ) : (
                   <AIModelIndicator className="-mr-1.5 ml-1 translate-y-[2px]" />

@@ -3,7 +3,7 @@ import type { HttpChatTransportInitOptions, UIMessageChunk } from "ai"
 import { HttpChatTransport, parseJsonEventStream, uiMessageChunkSchema } from "ai"
 import { t } from "i18next"
 
-import { getMagpieModel, isMagpieChat, markMagpieChat } from "~/atoms/magpie"
+import { getMagpieModel, isMagpieAvailable, isMagpieChat, markMagpieChat } from "~/atoms/magpie"
 
 import { getAIModelState } from "../atoms/session"
 import { AIPersistService } from "../services"
@@ -180,6 +180,7 @@ class ExtendChatTransport extends HttpChatTransport<BizUIMessage> {
     const model = getMagpieModel()
     const magpieChat = isMagpieChat(options.chatId)
     if (!model) {
+      if (isMagpieAvailable()) throw new Error(t("magpie.select_model", { ns: "ai" }))
       if (magpieChat) throw new Error(t("magpie.local_chat", { ns: "ai" }))
       return super.sendMessages(options)
     }
@@ -196,7 +197,7 @@ class ExtendChatTransport extends HttpChatTransport<BizUIMessage> {
   override reconnectToStream(
     options: Parameters<HttpChatTransport<BizUIMessage>["reconnectToStream"]>[0],
   ) {
-    if (getMagpieModel() || isMagpieChat(options.chatId)) return Promise.resolve(null)
+    if (isMagpieAvailable() || isMagpieChat(options.chatId)) return Promise.resolve(null)
     options.chatId = encodeURIComponent(options.chatId)
     return super.reconnectToStream(options)
   }
